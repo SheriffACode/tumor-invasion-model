@@ -10,7 +10,7 @@ This model runs on **CompuCell3D (v4.6.0)**.
 
 ### 1. Download & Install CompuCell3D
 
-Visit the [CompuCell3D download page]([https://compucell3d.org/Downloads](https://compucell3d.org/SrcBin)) and install for your OS:
+Visit the [CompuCell3D download page](https://compucell3d.org/SrcBin) and install for your OS:
 
 - Windows: Installer available
 - macOS/Linux: Use conda installation
@@ -55,9 +55,9 @@ CompuCellSetup.run()
 You can run simulations using:
 
 ```bash
-cc3d-run -i main_simulation_scan.cc3d
+cc3d-run -i code/Main_Simulation_Scan/cclc_math_path/cclc.cc3d
 ```
-where 'main_simulation_scan.cc3d' links the XML model and the python code
+The project file links the XML model and Python code.
 ---
 
 ## Parameter Space
@@ -73,6 +73,16 @@ parameter_values = {
 Each simulation is indexed by `iteration`, used to load the corresponding parameter combination.
 
 ---
+
+## Analyze the 2025 parameter scan
+
+The [five analysis notebooks](code/analysis_2025/) use a shared working directory. Start with a local copy of the scan outputs under `TumorInvasionParameterScan/scan_iteration_*/cclc_math_path/data_*.txt`. Keep the original filenames and the capitalization of `Results/Data` on case-sensitive systems.
+
+1. Run [ResultExtraction.ipynb](code/analysis_2025/ResultExtraction.ipynb) first. It creates the per-run, grouped, cluster and phenotype tables in `Results/Data/`.
+2. Use [ClusterData.ipynb](code/analysis_2025/ClusterData.ipynb) for cluster distributions and [Phenotypes.ipynb](code/analysis_2025/Phenotypes.ipynb) for phenotype maps.
+3. Use [Parameter_trends.ipynb](code/analysis_2025/Parameter_trends.ipynb) and [3DPlots.ipynb](code/analysis_2025/3DPlots.ipynb) to compare the grouped metrics across parameter combinations.
+
+Run each notebook with a fresh kernel and the same working directory. The notebooks include setup notes for image and presentation exports. Full scan outputs remain external.
 
 ## Output Data
 
