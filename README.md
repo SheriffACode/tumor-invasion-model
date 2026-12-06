@@ -1,142 +1,38 @@
-# Collective Cancer Invasion: Leader–Follower Dynamics using CompuCell3D
+# Collective tumor invasion | From cell behavior to invasion patterns
 
-This repository contains simulation code and data for modeling biophysical regulation of leader–follower heterogeneity in collective tumor invasion, using the Cellular Potts Model framework implemented in CompuCell3D.
+**When do cells leave a simulated tumor individually, advance in groups, or do both?** I use a Cellular Potts model in CompuCell3D to study how variation in adhesion, migration and proliferation changes the organization of a tumor boundary.
 
----
+[Published paper](https://doi.org/10.1371/journal.pcbi.1014747) · [Model and installation](MODEL.md) · [Simulation source](code/) · [Data](data/) · [Results](results/)
 
-##  Installation
+## Start with the biological question
 
-This model runs on **CompuCell3D (v4.6.0)**.
+In the simulation, cells can move away from the main mass, remain connected in protrusions or join detached clusters. The [model notes](MODEL.md) describe the parameter scan and output conventions. For the main scan open [cclc.cc3d](code/Main_Simulation_Scan/cclc_math_path/cclc.cc3d) with the corresponding simulation directory intact. The [original dependencies](simulation-requirements.txt) remain separate from the small analysis environment.
 
-### 1. Download & Install CompuCell3D
+## Explore an endpoint dataset
 
-Visit the [CompuCell3D download page](https://compucell3d.org/SrcBin) and install for your OS:
+The 2025 classification project supplied **15,771 endpoint records across 7,999 distinct parameter triples**. The report describes 8,400 settings in the overall scan. The smaller count here uses only distinct triples in the labeled endpoint file. This separate course dataset lets readers explore morphology without rerunning the full simulation scan. It should not be used as the sample size of the published paper.
 
-- Windows: Installer available
-- macOS/Linux: Use conda installation
+![Median counts from the archived endpoint table](results/phenotype-study/phenotypes.png)
 
-Or install using `conda`:
+The median bulk-invasion record has three fingers and no detached cells. Single-cell invasion shows the opposite pattern, with a median of 230.5 detached cells and no fingers. Multimodal invasion has both. These are summaries of the assigned classes. The measurements also contributed to classification, so the comparison is descriptive.
 
-```bash
-conda create -n cc3d-env -c compucell3d -c conda-forge compucell3d=4.3.1
-conda activate cc3d-env
-```
+[View the data dictionary](data/phenotype-study/) · [Summary table](results/phenotype-study/summary.csv) · [Deep Learning - Invasion Phenotype Classification](https://github.com/SheriffACode/deep-learning-invasion-phenotype-classification)
 
-### 2. Clone this Repository
+## Run it on GitHub
 
-```bash
-git clone https://github.com/SheriffACode/tumor-invasion-model.git
-cd tumor-invasion-model
-```
+[Open Run project](https://github.com/SheriffACode/tumor-invasion-model/actions/workflows/run-project.yml) and select **Run workflow** on `main`. Open the completed run and download the results under **Artifacts**. The workflow runs the endpoint analysis on the archived course dataset. It has read-only access to the repository. If you are visiting the project, fork it and run the workflow from the Actions tab of your fork.
 
----
-
-##  Running the Simulation
-
-The model uses multiple `Steppables` defined in `CCIecmSteppables.py` and can be launched using:
-
-```python
-from cc3d import CompuCellSetup
-from CCIecmSteppables import (
-    NeighborTrackerPrinterSteppable,
-    ConstraintInitializerSteppable,
-    GrowthSteppable,
-    MitosisSteppable
-)
-
-CompuCellSetup.register_steppable(NeighborTrackerPrinterSteppable(frequency=100))
-CompuCellSetup.register_steppable(ConstraintInitializerSteppable(frequency=1))
-CompuCellSetup.register_steppable(GrowthSteppable(frequency=1))
-CompuCellSetup.register_steppable(MitosisSteppable(frequency=1))
-
-CompuCellSetup.run()
-```
-
-You can run simulations using:
+For a local run, use Python 3.11 in a fresh environment at the repository root.
 
 ```bash
-cc3d-run -i code/Main_Simulation_Scan/cclc_math_path/cclc.cc3d
-```
-The project file links the XML model and Python code.
----
-
-## Parameter Space
-
-```python
-parameter_values = {
-    'Jlf': [-5, -4, ..., 5],
-    'mu': [0, 3, ..., 30],
-    'PP': [0.0, 0.1, ..., 1.0]
-}
+python -m pip install -r requirements.txt
+python run.py
 ```
 
-Each simulation is indexed by `iteration`, used to load the corresponding parameter combination.
+[run.py](run.py) writes to `outputs/`. The [saved results](results/) remain available for comparison.
 
----
+The [analysis](code/summary.py) also writes class frequencies for each parameter setting. A frequency based on one observation carries less information than one based on many replicates.
 
-## Analyze the 2025 parameter scan
+## From raw output to plots
 
-The [five analysis notebooks](code/analysis_2025/) use a shared working directory. Start with a local copy of the scan outputs under `TumorInvasionParameterScan/scan_iteration_*/cclc_math_path/data_*.txt`. Keep the original filenames and the capitalization of `Results/Data` on case-sensitive systems.
-
-1. Run [ResultExtraction.ipynb](code/analysis_2025/ResultExtraction.ipynb) first. It creates the per-run, grouped, cluster and phenotype tables in `Results/Data/`.
-2. Use [ClusterData.ipynb](code/analysis_2025/ClusterData.ipynb) for cluster distributions and [Phenotypes.ipynb](code/analysis_2025/Phenotypes.ipynb) for phenotype maps.
-3. Use [Parameter_trends.ipynb](code/analysis_2025/Parameter_trends.ipynb) and [3DPlots.ipynb](code/analysis_2025/3DPlots.ipynb) to compare the grouped metrics across parameter combinations.
-
-Run each notebook with a fresh kernel and the same working directory. The notebooks include setup notes for image and presentation exports. Full scan outputs remain external.
-
-## Output Data
-
-- `Metrics_Data_*.csv`: Invasive/finger area, clusters, defectors
-- `ClusterComposition_*.csv`: Composition of each detached cluster
-- `.png`: Boundary and phenotype plots
-- `BoundaryData_*.csv` — Tumor boundary coordinates
-- `TumorLeaderCells_*.csv`, `TumorFollowerCells_*.csv` — leader/follower Spatial positions
----
-
-## License
-
-MIT License
-
----
-
-## Contact
-For questions and enquiries, please reach out via sheriffakeeb@gmail.com
-
-
-
----
-
-## Model Description
-
-This model simulates **2D tumor invasion dynamics** using a **Cellular Potts Model (CPM)** in CompuCell3D. The simulation captures emergent behaviors driven by **biophysical heterogeneity** and **regulatory mechanisms** between distinct cancer cell subtypes.
-
-### Simulated Features:
-
-- **Leader Cells (LC)** and **Follower Cells (FC)** with distinct behaviors
-- **Motility via chemotaxis**: Leader cells move directionally in response to a fixed chemoattractant field
-- **Follower-specific proliferation**, governed by a tunable proliferative probability (PP)
-- **Cell–cell adhesion regulation**, particularly between LC and FC (`J_lf`)
-- **Quantification of invasion** via:
-  - Invasive Area
-  - Infiltrative Area
-  - Finger-like protrusions
-  - Detached clusters
-  - Tumor front complexity
-
----
-
-### XML Configuration Highlights
-
-| Feature                     | Setting                                                  |
-|----------------------------|-----------------------------------------------------------|
-| **Cell Types**             | `Medium`, `LC` (leaders), `FC` (followers)                |
-| **Spatial Domain**         | 500 x 300 x 1 (2D) grid                                   |
-| **Boundary Conditions**    | Periodic in **x**, fixed in **y**                         |
-| **Simulation Duration**    | 701 Monte Carlo Steps (MCS)                              |
-| **Chemotaxis**             | Enabled for `LC` toward chemical field `MV`              |
-| **Adhesion Energies**      | `Contact` plugin with `J` values fully configurable       |
-| **Proliferation**          | Applied to a fraction of FCs based on input PP            |
-| **PDE Field**              | Diffusion-free, externally imposed chemoattractant `MV`   |
-| **Initial Cell Placement** | Rectangular slab of FCs; LCs randomly assigned by ratio `k%` |
-
-
+Run [ResultExtraction](code/analysis_2025/ResultExtraction.ipynb) first on the archived simulation directory. Use its CSV files in [ClusterData](code/analysis_2025/ClusterData.ipynb), [Phenotypes](code/analysis_2025/Phenotypes.ipynb), [Parameter trends](code/analysis_2025/Parameter_trends.ipynb) and [3D plots](code/analysis_2025/3DPlots.ipynb). The [complete model guide](MODEL.md) describes the expected directories. Keep the raw run archive external to Git.
